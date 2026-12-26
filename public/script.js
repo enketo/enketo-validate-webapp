@@ -5,6 +5,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 
 function disenable( evt ) {
     const file = evt.target.files[ 0 ];
+    document.querySelectorAll( '.result section' ).forEach( el => el.classList.remove( 'valid', 'invalid' ) );
     document.querySelector( '#submit' ).disabled = !file;
 }
 
@@ -22,7 +23,7 @@ function submit( evt ) {
         xhr.open( 'POST', form.action );
 
         xhr.onload = () => {
-            if ( xhr.status === 200 ) {
+            if ( xhr.status === 200 && fileInput.files[ 0 ] === file ) {
                 handleResponse( xhr.response );
             } else if ( xhr.status !== 200 ) {
                 console.error( `Request failed.  Returned status of ${xhr.status}` );
@@ -39,14 +40,12 @@ function submit( evt ) {
 }
 
 function handleResponse( response ) {
-    const enketo = response.enketo || {};
-    const odk = response.odk || {};
-
-    enketo.result = createMessage( enketo );
-    odk.result = createMessage( odk );
-
-    renderResult( document.querySelector( '.result__enketo' ), enketo.errors, enketo.result, enketo.version, enketo.duration );
-    renderResult( document.querySelector( '.result__odk' ), odk.errors, odk.result, odk.version, odk.duration );
+    [ 'enketo', 'odk' ].forEach( validator => {
+        const result = response[ validator ];
+        if ( result ) {
+            renderResult( document.querySelector( `.result__${validator}` ), result.errors, createMessage( result ), result.version, result.duration );
+        }
+    } );
 }
 
 function createMessage( result ) {

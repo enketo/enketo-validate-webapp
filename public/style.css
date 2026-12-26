@@ -65,6 +65,10 @@ button:disabled {
     margin: 20px auto;
 }
 
+.result section:not(.valid):not(.invalid) {
+    display: none;
+}
+
 .result__enketo,
 .result__odk {
     display: flex;
